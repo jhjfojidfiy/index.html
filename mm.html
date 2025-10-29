@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تواصل معي</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Orbitron', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a, #2c2c2c);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            background: linear-gradient(145deg, #1a1a1a, #3a3a3a);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 0 25px #fff3;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            animation: float 5s ease-in-out infinite alternate;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(-1deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+
+        h1 {
+            font-size: 2em;
+            margin-bottom: 25px;
+            color: #fff;
+            text-shadow: 0 0 10px #fff5, 0 0 20px #fff3;
+        }
+
+        .info {
+            margin: 15px 0;
+            padding: 15px;
+            background: #2b2b2b;
+            border-left: 5px solid #fff;
+            border-radius: 8px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .info:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 15px #fff5;
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+            color: #fff;
+        }
+
+        p {
+            color: #ddd;
+        }
+
+        .contact-methods {
+            margin-top: 25px;
+        }
+
+        .contact-methods p {
+            margin: 8px 0;
+            color: #ccc;
+        }
+
+        /* خطوط متحركة أسلوب Metro */
+        .animated-line {
+            height: 2px;
+            background: linear-gradient(90deg, #fff 0%, #ccc 50%, #fff 100%);
+            margin: 20px 0;
+            animation: lineMove 2s linear infinite;
+            border-radius: 2px;
+        }
+
+        @keyframes lineMove {
+            0% { background-position: -200px; }
+            100% { background-position: 200px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>تواصل معي</h1>
+
+        <div class="animated-line"></div>
+
+        <div class="info">
+            <label>رقمي:</label>
+            <p>هنا تحط رقمك</p>
+        </div>
+
+        <div class="info">
+            <label>البريد الإلكتروني:</label>
+            <p>هنا تحط البريد الإلكتروني</p>
+        </div>
+
+        <div class="info">
+            <label>وسائل التواصل الاجتماعي:</label>
+            <p>هنا تحط حساباتك (انستغرام، تيليجرام، واتساب...)</p>
+        </div>
+
+        <div class="info">
+            <label>معلومات إضافية:</label>
+            <p>هنا تحط أي معلومات تحب يقرأها الناس عنك</p>
+        </div>
+
+        <div class="contact-methods">
+            <p>يمكنك التواصل عبر الرقم أو التطبيقات أعلاه.</p>
+            <p>أوقات التواصل: مثال 9 ص - 10 م</p>
+        </div>
+    </div>
+</body>
+</html>

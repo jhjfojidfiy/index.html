@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ مواعيد وحجوزات - لوحة التحكم الفاخرة ✨</title>
+    
+    <style>
+        /* -------------------------------------- */
+        /* التنسيقات الأساسية والمتغيرات (الأسود الفاخر) */
+        /* -------------------------------------- */
+        :root {
+            --color-primary-glow: #FFFFFF; /* أبيض لامع للنصوص الرئيسية */
+            --color-text: #B0B0B0; /* رمادي فاتح للنصوص الثانوية */
+            --color-background-dark: #000000; /* أسود حالك للخلفية */
+            --color-card-dark: #0D0D0D; /* رمادي داكن عميق للبطاقات */
+            --color-accent-grey: #333333; /* رمادي متوسط للحدود/الأزرار */
+            --color-button-hover: #1A1A1A; /* أسود أفتح عند التمرير */
+            
+            /* ألوان الإضاءة والتأثير */
+            --glow-color: rgba(255, 255, 255, 0.2); /* ضوء أبيض خفيف */
+            --button-glow: 0 0 5px var(--glow-color);
+            
+            /* ألوان الحالات */
+            --color-success: #00A86B; /* أخضر غامق للنجاح */
+            --color-warning: #FFBF00; /* ذهبي للتعديل */
+            --color-danger: #D2042D; /* أحمر داكن للحذف/الإلغاء */
+        }
+
+        body {
+            font-family: 'Arial', Tahoma, sans-serif;
+            color: var(--color-text);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            direction: rtl;
+            padding: 20px;
+            padding-top: 90px;
+            box-sizing: border-box;
+            background: linear-gradient(145deg, var(--color-background-dark), #101010); /* خلفية داكنة متدرجة */
+            background-attachment: fixed;
+        }
+        
+        /* -------------------------------------- */
+        /* رأس الصفحة والتنقل */
+        /* -------------------------------------- */
+        .main-header {
+            position: fixed; top: 0; left: 0; width: 100%; 
+            background-color: var(--color-card-dark); 
+            box-shadow: 0 0 15px var(--glow-color); 
+            z-index: 100;
+            padding: 15px 20px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            border-bottom: 1px solid #1A1A1A;
+        }
+        .main-header h1 {
+            color: var(--color-primary-glow); 
+            margin: 0; 
+            font-size: 26px; 
+            flex-grow: 1; 
+            text-align: center;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5); 
+        }
+        
+        /* زر العودة (الذي سيظهر في الواجهات الفرعية) */
+        .back-btn {
+            background-color: var(--color-accent-grey); 
+            color: var(--color-primary-glow); 
+            border: none;
+            padding: 8px 15px; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-weight: bold;
+            transition: all 0.3s;
+            white-space: nowrap;
+            box-shadow: var(--button-glow);
+        }
+        .back-btn:hover { 
+            background-color: #555555; 
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.4); 
+        }
+
+        /* -------------------------------------- */
+        /* تنسيقات القائمة الرئيسية (Cards) - (نفس الشكل الخرافي) */
+        /* -------------------------------------- */
+
+        .cards-grid { 
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 30px; 
+            max-width: 1000px; 
+            width: 90%; 
+        }
+        @media (max-width: 1000px) { .cards-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; } }
+        @media (max-width: 600px) { .cards-grid { grid-template-columns: 1fr; } }
+
+        .card { 
+            background-color: var(--color-card-dark); 
+            border-radius: 15px; 
+            padding: 30px 15px; 
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5); 
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1); 
+            display: flex; flex-direction: column; justify-content: center; align-items: center; 
+            text-decoration: none; 
+            color: var(--color-primary-glow); 
+            border: 1px solid #1A1A1A;
+        }
+        .card:hover { 
+            transform: translateY(-5px) scale(1.03); 
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.8), 0 0 20px rgba(255, 255, 255, 0.3); 
+            background-color: #1A1A1A;
+            border-color: var(--color-primary-glow);
+        }
+        .card h2 { color: var(--color-primary-glow); margin: 10px 0 0; font-size: 18px; text-shadow: var(--button-glow); }
+        .card .icon { font-size: 45px; color: var(--color-primary-glow); text-shadow: 0 0 10px var(--color-primary-glow); }
+
+
+        /* -------------------------------------- */
+        /* تنسيقات الواجهات الداخلية والنماذج (نفس الشكل الخرافي) */
+        /* -------------------------------------- */
+        .view { width: 100%; max-width: 1200px; display: none; flex-direction: column; align-items: center; padding-bottom: 40px; }
+        #menu-view { display: flex; min-height: calc(100vh - 100px); padding-top: 40px; } 
+
+        .form-container, .appointments-page {
+            width: 100%; max-width: 800px; 
+            background-color: var(--color-card-dark);
+            padding: 30px; border-radius: 15px; 
+            box-shadow: 0 5px 30px rgba(0, 0, 0, 0.8);
+            margin-top: 20px; 
+            border: 2px solid #222; 
+        }
+        
+        input, select, textarea { 
+            padding: 12px; 
+            border: 1px solid var(--color-accent-grey); 
+            border-radius: 6px; 
+            font-size: 16px; 
+            direction: rtl; 
+            background-color: #1A1A1A; 
+            color: var(--color-primary-glow); 
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--color-primary-glow);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+            outline: none;
+        }
+        
+        .submit-btn { 
+            background-color: var(--color-primary-glow); 
+            color: var(--color-background-dark); 
+            padding: 12px; border-radius: 6px; font-size: 16px; 
+            cursor: pointer; transition: all 0.3s; 
+            font-weight: bold; border: none;
+        }
+        .submit-btn:hover { 
+            background-color: #B0B0B0; 
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.5); 
+        } 
+
+        .appointment-item {
+            background-color: #0A0A0A; 
+            border-radius: 8px; padding: 15px; 
+            box-shadow: 0 1px 10px rgba(0, 0, 0, 0.7);
+            border-right: 4px solid var(--color-primary-glow); 
+            transition: all 0.3s;
+        }
+        .appointment-item.clickable:hover { 
+            background-color: #1A1A1A; 
+            cursor: pointer; 
+            border-right-color: var(--color-warning); 
+        }
+        
+        .status-badge.upcoming { background-color: var(--color-primary-glow); color: var(--color-card-dark); }
+        .status-badge.completed { background-color: var(--color-success); }
+        .status-badge.cancelled { background-color: var(--color-danger); }
+        .status-badge.past { background-color: #555555; }
+        
+        .delete-btn { background-color: var(--color-danger); color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; transition: background-color 0.3s, box-shadow 0.3s; }
+        .delete-btn:hover { background-color: #A00000; box-shadow: 0 0 10px var(--color-danger); }
+
+        .submit-btn[onclick*="openEditModal"] { 
+            background-color: var(--color-warning) !important; 
+            color: var(--color-card-dark) !important; 
+        }
+        .submit-btn[onclick*="openEditModal"]:hover { 
+            background-color: #E0A800 !important;
+            box-shadow: 0 0 10px var(--color-warning) !important; 
+        }
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+        <button class="back-btn" id="backBtn" style="visibility: hidden;">↩️ العودة للقائمة</button>
+        
+        <h1 id="main-title">✨ مواعيد وحجوزات - لوحة التحكم الفاخرة ✨</h1>
+        
+        <div style="width: 130px;"></div> 
+    </header>
+    
+    <div id="app-content-container" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+
+        <div id="menu-view" class="view" style="display: flex;">
+            <div class="menu-logo-container"></div>
+            
+            <div class="cards-grid">
+                <a href="#" class="card" data-view="new-appointment-view"> <span class="icon">➕</span> <h2>حجز موعد جديد</h2> </a>
+                <a href="#" class="card" data-view="current-appointments-view"> <span class="icon">🕐</span> <h2>مواعيد اليوم</h2> </a>
+                <a href="#" class="card" data-view="edit-cancel-view"> <span class="icon">🛠️</span> <h2>تعديل وإلغاء</h2> </a>
+                <a href="#" class="card" data-view="monthly-view"> <span class="icon">🗓️</span> <h2>الأشهر والتقويم</h2> </a>
+                <a href="#" class="card" data-view="reports-view"> <span class="icon">💰</span> <h2>البيانات والتقارير المالية</h2> </a>
+                <a href="#" class="card" data-view="services-management-view"> <span class="icon">🏷️</span> <h2>إدارة الخدمات</h2> </a>
+            </div>
+        </div>
+
+        <div id="new-appointment-view" class="view">
+            <div class="form-container">
+                <h2>📝 تسجيل موعد جديد</h2>
+                <form id="newAppointmentForm" style="display: flex; flex-direction: column; gap: 15px;">
+                    <input type="text" id="name" placeholder="اسم العميل" required>
+                    <input type="tel" id="phone" placeholder="هاتف العميل" required>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="date" id="date" required style="flex-grow: 1;">
+                        <input type="time" id="time" required style="flex-grow: 1;">
+                    </div>
+                    <select id="service" required>
+                        <option value="" disabled selected>اختر الخدمة المطلوبة</option>
+                    </select>
+                    <input type="number" id="totalCost" placeholder="التكلفة الكلية للموعد" min="0" required>
+                    <input type="text" id="employee" placeholder="اسم الموظف المعني (اختياري)">
+                    <textarea id="notes" placeholder="ملاحظات إضافية (اختياري)"></textarea>
+                    
+                    <button type="submit" class="submit-btn">تسجيل الموعد</button>
+                </form>
+                <div id="save-result" style="display: none; margin-top: 15px; padding: 10px; background-color: var(--color-success); color: var(--color-card-dark); border-radius: 6px; font-weight: bold;"></div>
+            </div>
+        </div>
+
+        <div id="current-appointments-view" class="view">
+             <div class="appointments-page">
+                <h2>🕐 مواعيد اليوم (القادمة والمنجزة)</h2>
+                <div class="appointments-list" id="currentAppointmentsList"></div>
+            </div>
+        </div>
+
+        <div id="edit-cancel-view" class="view">
+             <div class="appointments-page">
+                <h2>🛠️ تعديل وإلغاء وحذف جميع المواعيد</h2>
+                <div class="appointments-list" id="editCancelAppointmentsList"></div>
+            </div>
+        </div>
+        
+        <div id="monthly-view" class="view"> 
+             <div class="appointments-page">
+                <h2>🗓️ المواعيد حسب الشهر</h2>
+                <div class="appointments-list" id="monthlyAppointmentsList"></div>
+            </div>
+        </div>
+
+        <div id="reports-view" class="view">
+            <div class="form-container">
+                <h2>💰 البيانات والتقارير المالية</h2>
+                <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;">
+                    <button class="submit-btn" id="showDailyRevenueBtn" style="background-color: #222;">الدخل اليومي</button>
+                    <button class="submit-btn" id="showMonthlyRevenueBtn" style="background-color: #222;">الدخل الشهري</button>
+                    <button class="submit-btn" id="showAnnualRevenueBtn" style="background-color: #222;">الدخل السنوي</button>
+                    <button class="submit-btn" id="showTotalRevenueBtn" style="background-color: #222;">الدخل الكلي</button>
+                </div>
+                <div id="reportResultDisplay" style="padding: 15px; background-color: #000; border: 1px solid var(--color-primary-glow); color: var(--color-primary-glow); font-weight: bold; border-radius: 8px; text-shadow: 0 0 5px rgba(255, 255, 255, 0.3);">الرجاء اختيار نوع التقرير</div>
+            </div>
+        </div>
+        
+        <div id="services-management-view" class="view">
+             <div class="form-container">
+                <h2>🏷️ إضافة/إزالة الخدمات</h2>
+                <form id="addServiceForm" style="display: flex; gap: 10px; margin-bottom: 20px;">
+                    <input type="text" id="newServiceInput" placeholder="اسم الخدمة الجديدة" required style="flex-grow: 1;">
+                    <button type="submit" class="submit-btn" style="width: 150px;">إضافة</button>
+                </form>
+                <div class="appointments-list" id="serviceListContainer">
+                    </div>
+            </div>
+        </div>
+
+
+    </div>
+
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <h3>تعديل تفاصيل الموعد</h3>
+            <form id="editForm" style="display: flex; flex-direction: column; gap: 10px;">
+                <input type="hidden" id="editId">
+                <input type="text" id="editName" placeholder="اسم العميل" required>
+                <input type="tel" id="editPhone" placeholder="هاتف العميل" required>
+                <input type="date" id="editDate" required>
+                <input type="time" id="editTime" required>
+                <select id="editService" required></select>
+                <input type="number" id="editTotalCost" placeholder="التكلفة الكلية للموعد" min="0" required>
+                <input type="text" id="editEmployee" placeholder="الموظف">
+                <textarea id="editNotes" placeholder="ملاحظات إضافية"></textarea>
+                
+                <label for="editStatus" style="color: var(--color-primary-glow); margin-top: 10px;">حالة الموعد:</label>
+                <select id="editStatus" required>
+                    <option value="قادم">قادم</option>
+                    <option value="منجز">منجز</option>
+                    <option value="ملغى">ملغى</option>
+                </select>
+
+                <div style="display: flex; justify-content: space-between; gap: 10px; margin-top: 20px;">
+                    <button type="button" class="delete-btn" onclick="closeModal()" style="background-color: var(--color-accent-grey); width: 49%;">إلغاء</button>
+                    <button type="submit" class="submit-btn" style="background-color: var(--color-warning); color: var(--color-card-dark); width: 49%;">حفظ التعديلات</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <script>
+        // ----------------------------------------------------
+        // الإعدادات والمتغيرات الأساسية (باستخدام localStorage)
+        // ----------------------------------------------------
+        const APPOINTMENTS_KEY = 'appointments';
+        const SERVICES_KEY = 'services';
+        const ADMIN_PASSCODE = '1974'; 
+
+        const ALL_VIEWS = ['menu-view', 'new-appointment-view', 'current-appointments-view', 'edit-cancel-view', 'monthly-view', 'reports-view', 'services-management-view'];
+        const viewTitles = {
+            'menu-view': '✨ مواعيد وحجوزات - لوحة التحكم الفاخرة ✨', 
+            'new-appointment-view': '📝 تسجيل موعد جديد',
+            'current-appointments-view': '🕐 مواعيد اليوم',
+            'edit-cancel-view': '🛠️ تعديل وإلغاء وحذف المواعيد',
+            'monthly-view': '🗓️ المواعيد حسب الشهر', 
+            'reports-view': '💰 البيانات والتقارير المالية',
+            'services-management-view': '🏷️ إدارة الخدمات'
+        };
+
+        // عناصر واجهة المستخدم الرئيسية
+        const mainTitle = document.getElementById('main-title');
+        const backBtn = document.getElementById('backBtn');
+        const cardsGrid = document.querySelector('.cards-grid');
+        const editModal = document.getElementById('editModal');
+        const newAppointmentForm = document.getElementById('newAppointmentForm');
+        const editForm = document.getElementById('editForm');
+        
+        const showDailyRevenueBtn = document.getElementById('showDailyRevenueBtn');
+        const showMonthlyRevenueBtn = document.getElementById('showMonthlyRevenueBtn');
+        const showAnnualRevenueBtn = document.getElementById('showAnnualRevenueBtn');
+        const showTotalRevenueBtn = document.getElementById('showTotalRevenueBtn');
+        const reportResultDisplay = document.getElementById('reportResultDisplay');
+
+        // ----------------------------------------------------
+        // دوال أساسية (الحفظ، الجلب، التوجيه)
+        // ----------------------------------------------------
+
+        function getAppointments() {
+            const appointmentsJson = localStorage.getItem(APPOINTMENTS_KEY);
+            return appointmentsJson ? JSON.parse(appointmentsJson) : [];
+        }
+
+        function saveAppointments(appointments) {
+            localStorage.setItem(APPOINTMENTS_KEY, JSON.stringify(appointments));
+        }
+
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substring(2, 7);
+        }
+
+        function showView(viewId) {
+            // منطق حماية التقارير
+            if (viewId === 'reports-view') {
+                const passcode = prompt("الرجاء إدخال الرمز السري:");
+                if (passcode !== ADMIN_PASSCODE) {
+                    alert('❌ الرمز السري غير صحيح.');
+                    return; 
+                }
+            }
+
+            ALL_VIEWS.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) element.style.display = 'none';
+            });
+
+            const activeView = document.getElementById(viewId);
+            if (activeView) activeView.style.display = 'flex'; 
+
+            mainTitle.textContent = viewTitles[viewId] || 'مواعيد وحجوزات';
+            
+            // **التعديل هنا:** إظهار وإخفاء زر العودة فقط
+            if (viewId === 'menu-view') {
+                backBtn.style.visibility = 'hidden'; // إخفاء الزر في القائمة الرئيسية
+            } else {
+                backBtn.style.visibility = 'visible'; // إظهار الزر في الواجهات الفرعية
+                populateServiceSelectors(); 
+                
+                if (viewId === 'services-management-view') renderServiceManagement();
+                else if (viewId === 'monthly-view') loadDataAndRenderMonthly();
+                else loadDataAndRender(viewId); 
+            }
+        }
+        
+        // ----------------------------------------------------
+        // منطق إدارة الخدمات (لم يتغير)
+        // ----------------------------------------------------
+        const DEFAULT_SERVICES = ['شعر', 'بشرة', 'أظافر', 'مكياج'];
+
+        function getServices() {
+            const servicesJson = localStorage.getItem(SERVICES_KEY);
+            return servicesJson ? JSON.parse(servicesJson) : DEFAULT_SERVICES;
+        }
+
+        function saveServices(services) {
+            localStorage.setItem(SERVICES_KEY, JSON.stringify(services));
+            populateServiceSelectors(); 
+            renderServiceManagement(); 
+        }
+
+        function populateServiceSelectors() {
+            const services = getServices();
+            const serviceSelect = document.getElementById('service');
+            const editServiceSelect = document.getElementById('editService');
+            
+            serviceSelect.innerHTML = '<option value="" disabled selected>اختر الخدمة المطلوبة</option>';
+            editServiceSelect.innerHTML = '';
+            
+            services.forEach(service => {
+                const option = document.createElement('option');
+                option.value = service;
+                option.textContent = service;
+                serviceSelect.appendChild(option.cloneNode(true));
+                editServiceSelect.appendChild(option.cloneNode(true));
+            });
+        }
+        
+        function renderServiceManagement() {
+            const services = getServices();
+            const container = document.getElementById('serviceListContainer');
+            container.innerHTML = '';
+
+            if (services.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: var(--color-primary-glow); padding: 10px;">لا توجد خدمات حالية.</p>';
+                return;
+            }
+
+            services.forEach(service => {
+                const item = document.createElement('div');
+                item.className = 'appointment-item clickable';
+                item.style.display = 'flex';
+                item.style.justifyContent = 'space-between';
+                item.style.alignItems = 'center';
+                item.innerHTML = `
+                    <span style="color: var(--color-primary-glow);">${service}</span>
+                    <button class="delete-btn" onclick="removeService('${service}')">إزالة</button>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        window.removeService = function(serviceName) {
+            if (confirm(`هل أنت متأكد من إزالة خدمة "${serviceName}"؟`)) {
+                let services = getServices();
+                services = services.filter(s => s !== serviceName);
+                saveServices(services);
+            }
+        }
+        
+        document.getElementById('addServiceForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const input = document.getElementById('newServiceInput');
+            let services = getServices();
+            const name = input.value.trim();
+            if (!services.includes(name) && name !== '') {
+                services.push(name);
+                saveServices(services);
+                input.value = '';
+                alert('✅ تم إضافة الخدمة بنجاح!');
+            } else {
+                alert('⚠️ هذه الخدمة موجودة بالفعل أو الاسم غير صالح.');
+            }
+        });
+
+        // ----------------------------------------------------
+        // منطق عرض المواعيد (لم يتغير)
+        // ----------------------------------------------------
+
+        function getStatusBadge(status) {
+            let className = '';
+            switch (status) {
+                case 'قادم': className = 'upcoming'; break;
+                case 'منجز': className = 'completed'; break;
+                case 'ملغى': className = 'cancelled'; break;
+                default: className = 'past'; 
+            }
+            return `<span class="status-badge ${className}">${status}</span>`;
+        }
+        
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr + 'T00:00:00');
+            return date.toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'numeric', day: 'numeric' });
+        }
+        
+        function formatCost(cost) {
+            return `${(cost || 0).toLocaleString()} د.ع`;
+        }
+
+        function renderAppointment(appointment, isEditable) {
+            const now = new Date();
+            const appointmentDateTime = new Date(`${appointment.date}T${appointment.time}`);
+            
+            const isPast = appointmentDateTime < now && appointment.status === 'قادم';
+            const status = isPast ? 'موعد سابق' : appointment.status;
+            const statusBadge = getStatusBadge(status);
+
+            const item = document.createElement('div');
+            item.className = 'appointment-item clickable';
+            item.dataset.id = appointment.id;
+            item.innerHTML = `
+                <div class="item-header" style="display: flex; justify-content: space-between; align-items: center; font-weight: bold; color: var(--color-primary-glow);">
+                    <span>${appointment.name} - ${appointment.service} @ ${appointment.time}</span>
+                    <div style="display: flex; align-items: center;">
+                        ${statusBadge}
+                        <span style="font-size: 1.5em; margin-right: 5px; color: var(--color-text);"></span>
+                    </div>
+                </div>
+                <div class="item-details">
+                    <div style="color: var(--color-text);"><strong>التاريخ:</strong> <span>${formatDate(appointment.date)}</span></div>
+                    <div style="color: var(--color-text);"><strong>التكلفة:</strong> <span>${formatCost(appointment.totalCost)}</span></div>
+                    <div style="color: var(--color-text);"><strong>الهاتف:</strong> <span>${appointment.phone}</span></div>
+                    <div style="color: var(--color-text);"><strong>الموظف:</strong> <span>${appointment.employee}</span></div>
+                    <div style="grid-column: span 2; color: var(--color-text);"><strong>ملاحظات:</strong> <span>${appointment.notes}</span></div>
+                    
+                    ${isEditable ? `
+                        <div style="grid-column: span 2; display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px;">
+                            <button class="delete-btn" onclick="deleteAppointment('${appointment.id}')">حذف الموعد</button>
+                            <button class="submit-btn" onclick="openEditModal('${appointment.id}')">تعديل</button>
+                        </div>
+                        ` : ''}
+                </div>
+            `;
+
+            item.addEventListener('click', function(e) {
+                if (e.target.tagName === 'BUTTON' || e.target.tagName === 'A') return;
+                this.classList.toggle('active');
+            });
+            
+            return item;
+        }
+
+        function loadDataAndRender(viewId) {
+            const appointments = getAppointments().sort((a, b) => new Date(`${a.date}T${a.time}`) - new Date(`${b.date}T${b.time}`));
+            const today = new Date().toISOString().split('T')[0];
+            let listContainer;
+            let filteredAppointments = [];
+
+            if (viewId === 'current-appointments-view') {
+                listContainer = document.getElementById('currentAppointmentsList');
+                filteredAppointments = appointments.filter(app => 
+                    app.date === today && (app.status === 'قادم' || app.status === 'منجز')
+                );
+            } else if (viewId === 'edit-cancel-view') {
+                listContainer = document.getElementById('editCancelAppointmentsList');
+                filteredAppointments = appointments;
+            } else {
+                return;
+            }
+
+            listContainer.innerHTML = '';
+            if (filteredAppointments.length === 0) {
+                listContainer.innerHTML = '<p style="text-align: center; color: var(--color-primary-glow); padding: 20px;">لا توجد مواعيد لعرضها حالياً.</p>';
+                return;
+            }
+
+            const appointmentsByDay = filteredAppointments.reduce((acc, app) => {
+                const dateKey = app.date;
+                if (!acc[dateKey]) acc[dateKey] = [];
+                acc[dateKey].push(app);
+                return acc;
+            }, {});
+
+            const sortedDates = Object.keys(appointmentsByDay).sort();
+
+            sortedDates.forEach(dateStr => {
+                const dateObj = new Date(dateStr + 'T00:00:00');
+                const formattedHeader = formatDate(dateStr);
+                const isToday = dateStr === today;
+                const isPastDay = dateObj < new Date(today + 'T00:00:00');
+
+                const header = document.createElement('h3');
+                header.style.cssText = `
+                    background-color: ${isToday ? '#222' : isPastDay ? '#101010' : '#0a0a0a'};
+                    color: var(--color-primary-glow);
+                    padding: 10px;
+                    border-radius: 5px;
+                    margin-top: 20px;
+                    border-left: 5px solid var(--color-primary-glow);
+                `;
+                header.textContent = formattedHeader;
+                listContainer.appendChild(header);
+
+                appointmentsByDay[dateStr].forEach(appointment => {
+                    listContainer.appendChild(renderAppointment(appointment, viewId === 'edit-cancel-view'));
+                });
+            });
+        }
+        
+        function loadDataAndRenderMonthly() {
+            const listContainer = document.getElementById('monthlyAppointmentsList');
+             listContainer.innerHTML = '<p style="text-align: center; color: var(--color-text); padding: 20px;">هذه الواجهة مخصصة لعرض التقويم. لعرض المواعيد، يرجى الذهاب إلى **تعديل وإلغاء**.</p>';
+        }
+
+
+        // ----------------------------------------------------
+        // منطق التعديل والحذف والمودال (لم يتغير)
+        // ----------------------------------------------------
+
+        window.openEditModal = function(id) {
+            const appointment = getAppointments().find(app => app.id === id);
+            if (!appointment) return alert('الموعد غير موجود.');
+
+            document.getElementById('editId').value = appointment.id;
+            document.getElementById('editName').value = appointment.name;
+            document.getElementById('editPhone').value = appointment.phone;
+            document.getElementById('editDate').value = appointment.date;
+            document.getElementById('editTime').value = appointment.time;
+            document.getElementById('editService').value = appointment.service;
+            document.getElementById('editTotalCost').value = appointment.totalCost;
+            document.getElementById('editEmployee').value = appointment.employee;
+            document.getElementById('editNotes').value = appointment.notes;
+            document.getElementById('editStatus').value = appointment.status;
+
+            editModal.style.display = 'flex';
+        }
+
+        window.closeModal = function() {
+            editModal.style.display = 'none';
+        }
+
+        editForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('editId').value;
+            let appointments = getAppointments();
+            const index = appointments.findIndex(app => app.id === id);
+
+            if (index !== -1) {
+                appointments[index] = {
+                    ...appointments[index],
+                    name: document.getElementById('editName').value,
+                    phone: document.getElementById('editPhone').value,
+                    date: document.getElementById('editDate').value,
+                    time: document.getElementById('editTime').value,
+                    service: document.getElementById('editService').value,
+                    totalCost: parseFloat(document.getElementById('editTotalCost').value),
+                    employee: document.getElementById('editEmployee').value || 'غير محدد',
+                    notes: document.getElementById('editNotes').value || 'لا توجد ملاحظات',
+                    status: document.getElementById('editStatus').value
+                };
+                saveAppointments(appointments);
+                closeModal();
+                loadDataAndRender('edit-cancel-view');
+                alert('✅ تم حفظ التعديلات بنجاح!');
+            }
+        });
+
+        window.deleteAppointment = function(id) {
+            if (confirm('هل أنت متأكد من حذف هذا الموعد نهائياً؟')) {
+                let appointments = getAppointments();
+                appointments = appointments.filter(app => app.id !== id);
+                saveAppointments(appointments);
+                loadDataAndRender('edit-cancel-view');
+                loadDataAndRender('current-appointments-view');
+                alert('🗑️ تم حذف الموعد بنجاح!');
+            }
+        }
+        
+        // ----------------------------------------------------
+        // منطق التقارير (لم يتغير)
+        // ----------------------------------------------------
+
+        function calculateRevenue(period) {
+            const appointments = getAppointments().filter(app => app.status === 'منجز');
+            const now = new Date();
+            let totalRevenue = 0;
+
+            appointments.forEach(app => {
+                const appDate = new Date(app.date + 'T00:00:00');
+                let include = false;
+
+                switch (period) {
+                    case 'daily':
+                        if (app.date === now.toISOString().split('T')[0]) include = true;
+                        break;
+                    case 'monthly':
+                        if (appDate.getMonth() === now.getMonth() && appDate.getFullYear() === now.getFullYear()) include = true;
+                        break;
+                    case 'annual':
+                        if (appDate.getFullYear() === now.getFullYear()) include = true;
+                        break;
+                    case 'total':
+                        include = true;
+                        break;
+                }
+                if (include) totalRevenue += (app.totalCost || 0);
+            });
+            return totalRevenue;
+        }
+
+        function showReport(period) {
+            const revenue = calculateRevenue(period);
+            let periodText = '';
+            const now = new Date();
+
+            switch (period) {
+                case 'daily': periodText = `إيرادات اليوم (${now.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' })})`; break;
+                case 'monthly': periodText = `إيرادات الشهر الحالي (${now.toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' })})`; break;
+                case 'annual': periodText = `إيرادات العام الحالي (${now.getFullYear()})`; break;
+                case 'total': periodText = 'إجمالي الإيرادات المسجلة (منذ البداية)'; break;
+            }
+
+            reportResultDisplay.textContent = `${periodText}: ${formatCost(revenue)}`;
+            reportResultDisplay.style.backgroundColor = '#111';
+            reportResultDisplay.style.color = 'var(--color-warning)';
+        }
+
+        showDailyRevenueBtn.addEventListener('click', () => showReport('daily'));
+        showMonthlyRevenueBtn.addEventListener('click', () => showReport('monthly'));
+        showAnnualRevenueBtn.addEventListener('click', () => showReport('annual'));
+        showTotalRevenueBtn.addEventListener('click', () => showReport('total'));
+
+        // ----------------------------------------------------
+        // معالجة النموذج وبدء التشغيل
+        // ----------------------------------------------------
+        
+        newAppointmentForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newAppointment = {
+                id: generateId(),
+                name: document.getElementById('name').value,
+                phone: document.getElementById('phone').value,
+                date: document.getElementById('date').value,
+                time: document.getElementById('time').value,
+                service: document.getElementById('service').value,
+                totalCost: parseFloat(document.getElementById('totalCost').value),
+                employee: document.getElementById('employee').value || 'غير محدد',
+                notes: document.getElementById('notes').value || 'لا توجد ملاحظات',
+                status: 'قادم', 
+                createdAt: new Date().toISOString()
+            };
+
+            const appointments = getAppointments();
+            appointments.push(newAppointment);
+            saveAppointments(appointments);
+
+            const saveResultDiv = document.getElementById('save-result');
+            saveResultDiv.textContent = '✅ تم تسجيل الموعد بنجاح!';
+            saveResultDiv.style.display = 'block';
+            newAppointmentForm.reset();
+            
+            setTimeout(() => { saveResultDiv.style.display = 'none'; }, 4000);
+        });
+
+        // الأحداث والتوجيه
+        cardsGrid.addEventListener('click', (e) => {
+            let target = e.target.closest('.card');
+            if (target && target.dataset.view) {
+                e.preventDefault();
+                showView(target.dataset.view);
+            }
+        });
+
+        // زر العودة: يرجع دائماً للقائمة الرئيسية
+        backBtn.addEventListener('click', () => { showView('menu-view'); });
+
+
+        // التشغيل الأولي
+        document.addEventListener('DOMContentLoaded', () => {
+             populateServiceSelectors(); 
+             showView('menu-view'); 
+        });
+
+    </script>
+</body>
+</html>

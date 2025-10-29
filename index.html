@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نضام الحجوزات</title>
+  <style>
+    body {
+      background: linear-gradient(135deg, #000, #1a1a1a, #2e2e2e);
+      color: #fff;
+      font-family: 'Cairo', sans-serif;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      gap: 30px;
+      overflow: hidden;
+    }
+
+    .button-container {
+      display: flex;
+      gap: 25px;
+    }
+
+    button {
+      background: #1c1c1c;
+      color: #fff;
+      border: none;
+      padding: 15px 40px;
+      font-size: 18px;
+      font-weight: bold;
+      border-radius: 50px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+    }
+
+    button::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(120deg, rgba(255,255,255,0.2), rgba(255,255,255,0.05));
+      transition: all 0.4s ease;
+    }
+
+    button:hover::before {
+      left: 100%;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 25px rgba(255, 255, 255, 0.2);
+    }
+
+    h1 {
+      font-size: 28px;
+      letter-spacing: 1px;
+      color: #fff;
+      text-shadow: 0 0 10px rgba(255,255,255,0.2);
+      animation: fadeGlow 3s infinite alternate;
+    }
+
+    @keyframes fadeGlow {
+      from { text-shadow: 0 0 5px #fff; }
+      to { text-shadow: 0 0 20px rgba(255,255,255,0.4); }
+    }
+  </style>
+</head>
+<body>
+  <h1>اختار النظام الذي يناسب احتياجك. فالنظام الاول هو نظام باركود سريع والنظام الثاني هو نظام للحجوزات والمواعيد. العملاء.</h1>
+  <div class="button-container">
+    <button id="btn1">زر 1</button>
+    <button id="btn2">زر 2</button>
+    <button id="btn3">زر 3</button>
+  </div>
+
+  <script>
+    // ======= هنا تحدد أسماء الأزرار والروابط =======
+    const buttons = [
+      { id: 'btn1', text: 'تطبيق الباركود السريع مخصص للسوبر ماركت. والصيدليات.', link: 'drgd.html' },
+      { id: 'btn2', text: 'اداره الحجوزات. مخصص. لمراكز التجميل. وطبيب الاسنان والاطباء عامه.', link: 'ui.html' },
+      { id: 'btn3', text: 'تواصل معنا', link: 'mm.html' }
+    ];
+
+    buttons.forEach(btn => {
+      const element = document.getElementById(btn.id);
+      element.textContent = btn.text; // اسم الزر
+      element.addEventListener('click', () => {
+        // عند الضغط، ينقلك للصفحة المحددة
+        window.location.href = btn.link;
+      });
+    });
+
+    // ======= انتهى مكان التخصيص =======
+  </script>
+</body>
+</html>
