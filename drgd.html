@@ -450,7 +450,8 @@
         }
 
         .form-group input,
-        .form-group textarea {
+        .form-group textarea,
+        .form-group select {
             width: 100%;
             padding: 12px;
             background-color: var(--primary-color);
@@ -461,7 +462,8 @@
         }
 
         .form-group input:focus,
-        .form-group textarea:focus {
+        .form-group textarea:focus,
+        .form-group select:focus {
             border-color: var(--info-color);
             outline: none;
         }
@@ -575,6 +577,61 @@
             align-items: center;
             z-index: 1000;
         }
+
+        /* التبويبات */
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #444;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            border-bottom-color: var(--info-color);
+            color: var(--info-color);
+        }
+
+        .tab:hover {
+            background: rgba(255,255,255,0.05);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* إضافة العميل */
+        .customer-info {
+            background: var(--primary-color);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-right: 3px solid var(--info-color);
+        }
+
+        .customer-info h4 {
+            margin-bottom: 10px;
+            color: var(--info-color);
+        }
+
+        .customer-fields {
+            display: flex;
+            gap: 15px;
+        }
+
+        .customer-fields .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
     </style>
 </head>
 <body>
@@ -651,6 +708,27 @@
                     <div class="products-panel">
                         <h3><i class="fas fa-shopping-cart"></i> سلة المشتريات</h3>
                         
+                        <!-- معلومات العميل -->
+                        <div class="customer-info">
+                            <h4><i class="fas fa-user"></i> معلومات العميل</h4>
+                            <div class="customer-fields">
+                                <div class="form-group">
+                                    <input type="text" id="customer-name" placeholder="اسم العميل">
+                                </div>
+                                <div class="form-group">
+                                    <input type="text" id="customer-phone" placeholder="رقم هاتف العميل">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- اختيار المنتجات بدون باركود -->
+                        <div class="form-group">
+                            <label for="product-select">اختر منتج بدون باركود:</label>
+                            <select id="product-select">
+                                <option value="">-- اختر منتج --</option>
+                            </select>
+                        </div>
+                        
                         <div class="alert alert-success">
                             <i class="fas fa-info-circle"></i>
                             <span>قم بتوجيه الباركود نحو الكاميرا لإضافة المنتجات تلقائياً</span>
@@ -687,14 +765,17 @@
                 <div class="card">
                     <div class="card-header">
                         <div class="card-title">إدارة المنتجات</div>
-                        <button class="btn btn-primary" id="add-product-btn">
-                            <i class="fas fa-plus"></i> إضافة منتج
-                        </button>
                     </div>
 
-                    <!-- نموذج إضافة منتج -->
-                    <div id="product-form" class="hidden" style="background: var(--primary-color); padding: 20px; border-radius: 8px; margin-bottom: 20px;">
-                        <h3 style="margin-bottom: 15px;">إضافة منتج جديد</h3>
+                    <!-- التبويبات -->
+                    <div class="tabs">
+                        <div class="tab active" data-tab="add-product">إضافة منتج عادي</div>
+                        <div class="tab" data-tab="add-barcode-product">إضافة منتج بباركود</div>
+                    </div>
+
+                    <!-- نموذج إضافة منتج عادي -->
+                    <div class="tab-content active" id="add-product-tab">
+                        <h3 style="margin-bottom: 15px;">إضافة منتج بدون باركود</h3>
                         <div style="display: flex; gap: 15px; margin-bottom: 15px;">
                             <div style="flex: 1;">
                                 <label for="product-name">اسم المنتج</label>
@@ -706,10 +787,6 @@
                             </div>
                         </div>
                         <div style="display: flex; gap: 15px; margin-bottom: 15px;">
-                            <div style="flex: 1;">
-                                <label for="product-barcode">باركود المنتج</label>
-                                <input type="text" id="product-barcode" placeholder="أدخل الباركود">
-                            </div>
                             <div style="flex: 1;">
                                 <label for="product-stock">الكمية في المخزون</label>
                                 <input type="number" id="product-stock" value="0" placeholder="الكمية">
@@ -725,6 +802,39 @@
                         </div>
                     </div>
 
+                    <!-- نموذج إضافة منتج بباركود -->
+                    <div class="tab-content" id="add-barcode-product-tab">
+                        <h3 style="margin-bottom: 15px;">إضافة منتج بباركود</h3>
+                        <div style="display: flex; gap: 15px; margin-bottom: 15px;">
+                            <div style="flex: 1;">
+                                <label for="barcode-product-name">اسم المنتج</label>
+                                <input type="text" id="barcode-product-name" placeholder="أدخل اسم المنتج">
+                            </div>
+                            <div style="flex: 1;">
+                                <label for="barcode-product-price">سعر المنتج</label>
+                                <input type="number" id="barcode-product-price" step="0.01" placeholder="أدخل السعر">
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 15px; margin-bottom: 15px;">
+                            <div style="flex: 1;">
+                                <label for="barcode-product-barcode">باركود المنتج</label>
+                                <input type="text" id="barcode-product-barcode" placeholder="أدخل الباركود">
+                            </div>
+                            <div style="flex: 1;">
+                                <label for="barcode-product-stock">الكمية في المخزون</label>
+                                <input type="number" id="barcode-product-stock" value="0" placeholder="الكمية">
+                            </div>
+                        </div>
+                        <div>
+                            <button class="btn btn-success" id="save-barcode-product">
+                                <i class="fas fa-save"></i> حفظ المنتج
+                            </button>
+                            <button class="btn btn-danger" id="cancel-barcode-product">
+                                <i class="fas fa-times"></i> إلغاء
+                            </button>
+                        </div>
+                    </div>
+
                     <div class="table-container">
                         <table id="products-table">
                             <thead>
@@ -733,6 +843,7 @@
                                     <th>اسم المنتج</th>
                                     <th>السعر</th>
                                     <th>المخزون</th>
+                                    <th>النوع</th>
                                     <th>الإجراءات</th>
                                 </tr>
                             </thead>
@@ -777,6 +888,7 @@
                                 <tr>
                                     <th>رقم الفاتورة</th>
                                     <th>التاريخ</th>
+                                    <th>اسم العميل</th>
                                     <th>عدد المنتجات</th>
                                     <th>المبلغ</th>
                                     <th>الإجراءات</th>
@@ -842,6 +954,9 @@
                 <p id="receipt-store-phone">هاتف: 0123456789</p>
                 <p id="receipt-store-address">العنوان: المدينة - الحي - الشارع</p>
                 <p>────────────────</p>
+                <p>اسم العميل: <span id="receipt-customer-name">-</span></p>
+                <p>رقم العميل: <span id="receipt-customer-phone">-</span></p>
+                <p>────────────────</p>
                 <p>تاريخ: <span id="receipt-date">01/01/2024</span></p>
                 <p>الوقت: <span id="receipt-time">12:00:00</span></p>
                 <p>────────────────</p>
@@ -903,9 +1018,9 @@
         loadSystemSettings();
         setupEventListeners();
         loadInitialData();
-        // لا تشغّل الكاميرا تلقائياً لو تحب — لكن الصفحة القديمة تشغّلها تلقائياً
         startCamera();
         document.getElementById('receipt-modal').classList.add('hidden');
+        updateProductSelect();
     });
 
     // ==== التنقل بين الأقسام ====
@@ -925,6 +1040,24 @@
                 } else if (targetSection !== 'quick-sale' && isCameraActive) {
                     stopCamera();
                 }
+
+                if (targetSection === 'quick-sale') {
+                    updateProductSelect();
+                }
+            });
+        });
+
+        // إضافة مستمعي الأحداث للتبويبات
+        const tabs = document.querySelectorAll('.tab');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                tabs.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                const tabId = this.getAttribute('data-tab');
+                const tabContents = document.querySelectorAll('.tab-content');
+                tabContents.forEach(content => content.classList.remove('active'));
+                document.getElementById(`${tabId}-tab`).classList.add('active');
             });
         });
     }
@@ -951,24 +1084,31 @@
         document.getElementById('stop-camera').addEventListener('click', stopCamera);
         document.getElementById('clear-sale').addEventListener('click', clearSale);
         document.getElementById('print-receipt-btn').addEventListener('click', showReceiptPreview);
-        document.getElementById('add-product-btn').addEventListener('click', function() {
-            document.getElementById('product-form').classList.toggle('hidden');
-        });
         document.getElementById('save-product').addEventListener('click', saveProduct);
-        document.getElementById('cancel-product').addEventListener('click', function() {
-            document.getElementById('product-form').classList.add('hidden');
-            clearProductForm();
-        });
+        document.getElementById('cancel-product').addEventListener('click', clearProductForm);
+        document.getElementById('save-barcode-product').addEventListener('click', saveBarcodeProduct);
+        document.getElementById('cancel-barcode-product').addEventListener('click', clearBarcodeProductForm);
         document.getElementById('save-settings').addEventListener('click', saveSettings);
         document.getElementById('reset-settings').addEventListener('click', resetSettings);
         document.getElementById('final-print-btn').addEventListener('click', printReceipt);
         document.getElementById('close-receipt').addEventListener('click', closeReceipt);
         document.getElementById('report-period').addEventListener('change', loadReports);
+        
+        // إضافة منتج من القائمة المنسدلة
+        document.getElementById('product-select').addEventListener('change', function() {
+            const productId = this.value;
+            if (productId) {
+                const product = products.find(p => String(p.id) === String(productId));
+                if (product) {
+                    addProductToSale(product);
+                    this.value = '';
+                }
+            }
+        });
     }
 
-    // ==== تحميل البيانات الأولية بدون تكرار ====
+    // ==== تحميل البيانات الأولية ====
     function loadInitialData() {
-        // إذا لا يوجد أي منتجات بالمخزن، نملأها ببعض القيم الافتراضية
         if (products.length === 0) {
             Object.keys(barcodeDatabase).forEach(barcode => {
                 const p = barcodeDatabase[barcode];
@@ -977,23 +1117,9 @@
                     barcode: barcode,
                     name: p.name,
                     price: p.price,
-                    stock: Math.floor(Math.random() * 50) + 10
+                    stock: Math.floor(Math.random() * 50) + 10,
+                    type: 'barcode'
                 });
-            });
-            localStorage.setItem('products', JSON.stringify(products));
-        } else {
-            // تأكد أنه ليست هناك منتجات مكررة من قاعدة الباركود: لو المنتج موجود بحسب الباركود لا نضيفه
-            Object.keys(barcodeDatabase).forEach(barcode => {
-                if (!products.some(pr => String(pr.barcode) === String(barcode))) {
-                    const p = barcodeDatabase[barcode];
-                    products.push({
-                        id: generateId(),
-                        barcode: barcode,
-                        name: p.name,
-                        price: p.price,
-                        stock: Math.floor(Math.random() * 50) + 10
-                    });
-                }
             });
             localStorage.setItem('products', JSON.stringify(products));
         }
@@ -1001,7 +1127,21 @@
         loadProductsTable();
     }
 
-    // ==== مسح/تشغيل الكاميرا باستخدام Quagga مع debounce للكشف ====
+    // ==== تحديث قائمة المنتجات بدون باركود ====
+    function updateProductSelect() {
+        const select = document.getElementById('product-select');
+        select.innerHTML = '<option value="">-- اختر منتج --</option>';
+        
+        const nonBarcodeProducts = products.filter(p => !p.barcode || p.barcode === '');
+        nonBarcodeProducts.forEach(product => {
+            const option = document.createElement('option');
+            option.value = product.id;
+            option.textContent = `${product.name} - ${product.price.toFixed(2)} ر.س`;
+            select.appendChild(option);
+        });
+    }
+
+    // ==== مسح/تشغيل الكاميرا ====
     function startCamera() {
         if (isCameraActive) return;
 
@@ -1033,7 +1173,6 @@
                             <div style="text-align: center; color: #e74c3c;">
                                 <i class="fas fa-exclamation-triangle" style="font-size: 48px;"></i>
                                 <p>خطأ في تشغيل الكاميرا</p>
-                                <p style="font-size: 12px;">${err && err.message ? err.message : ''}</p>
                             </div>
                         `;
                         updateCameraStatus('فشل في تشغيل الكاميرا', 'error');
@@ -1053,7 +1192,6 @@
                     updateCameraStatus('الكاميرا نشطة - قم بتوجيه الباركود نحو الكاميرا', 'success');
                 });
 
-                // Debounce: نتجاهل مسحات متتالية خلال 800ms لنفس الباركود
                 Quagga.onDetected(function(result) {
                     try {
                         const code = result && result.codeResult && result.codeResult.code ? result.codeResult.code : null;
@@ -1102,12 +1240,10 @@
         `;
     }
 
-    // ==== معالجة الباركود الممسوح وإضافة للسلّة/قاعدة البيانات المحلية ====
+    // ==== معالجة الباركود الممسوح ====
     function processScannedBarcode(barcode) {
-        // أولاً البحث في المنتجات المخزنة
         let product = products.find(p => String(p.barcode) === String(barcode));
 
-        // إذا لم يوجد، ابحث في قاعدة الباركود الافتراضية وأضفه كمنتج جديد
         if (!product && barcodeDatabase[barcode]) {
             const p = barcodeDatabase[barcode];
             product = {
@@ -1115,7 +1251,8 @@
                 barcode: barcode,
                 name: p.name,
                 price: p.price,
-                stock: 50
+                stock: 50,
+                type: 'barcode'
             };
             products.push(product);
             localStorage.setItem('products', JSON.stringify(products));
@@ -1175,7 +1312,7 @@
                         <div class="sale-item-name">${escapeHtml(item.name)}</div>
                         <div class="sale-item-details">
                             <span>السعر: ${Number(item.price).toFixed(2)} ر.س</span>
-                            <span>الباركود: ${escapeHtml(item.barcode)}</span>
+                            ${item.barcode ? `<span>الباركود: ${escapeHtml(item.barcode)}</span>` : ''}
                         </div>
                     </div>
                     <div class="sale-item-actions">
@@ -1233,6 +1370,9 @@
             return;
         }
 
+        const customerName = document.getElementById('customer-name').value || '-';
+        const customerPhone = document.getElementById('customer-phone').value || '-';
+
         const receiptItems = document.getElementById('receipt-items');
         receiptItems.innerHTML = '';
 
@@ -1252,6 +1392,8 @@
         });
 
         document.getElementById('receipt-total').textContent = total.toFixed(2) + ' ر.س';
+        document.getElementById('receipt-customer-name').textContent = customerName;
+        document.getElementById('receipt-customer-phone').textContent = customerPhone;
 
         const now = new Date();
         document.getElementById('receipt-date').textContent = now.toLocaleDateString('ar-EG');
@@ -1267,10 +1409,15 @@
 
     // ==== طباعة الوصل وحفظ البيع ====
     function printReceipt() {
+        const customerName = document.getElementById('customer-name').value || '';
+        const customerPhone = document.getElementById('customer-phone').value || '';
+
         const sale = {
             id: generateId(),
             date: new Date().toLocaleDateString('ar-EG'),
             time: new Date().toLocaleTimeString('ar-EG'),
+            customerName: customerName,
+            customerPhone: customerPhone,
             items: JSON.parse(JSON.stringify(currentSaleItems)),
             total: currentSaleItems.reduce((sum, item) => sum + (item.price * item.quantity), 0)
         };
@@ -1288,11 +1435,13 @@
         });
         localStorage.setItem('products', JSON.stringify(products));
 
-        // طباعة الصفحة (واجهة الطباعة من CSS موجودة)
+        // طباعة الصفحة
         window.print();
 
-        // إعادة تعيين السلة
+        // إعادة تعيين السلة ومعلومات العميل
         currentSaleItems = [];
+        document.getElementById('customer-name').value = '';
+        document.getElementById('customer-phone').value = '';
         updateSaleDisplay();
 
         // إغلاق معاينة الوصل
@@ -1309,7 +1458,7 @@
         document.getElementById('receipt-modal').classList.add('hidden');
     }
 
-    // ==== جدول المنتجات وإدارة الحذف ====
+    // ==== إدارة المنتجات ====
     function loadProductsTable() {
         const tbody = document.getElementById('products-table-body');
         tbody.innerHTML = '';
@@ -1317,10 +1466,11 @@
         products.forEach(product => {
             const row = document.createElement('tr');
             row.innerHTML = `
-                <td>${escapeHtml(product.barcode)}</td>
+                <td>${escapeHtml(product.barcode || '-')}</td>
                 <td>${escapeHtml(product.name)}</td>
                 <td>${Number(product.price).toFixed(2)} ر.س</td>
                 <td>${Number(product.stock)}</td>
+                <td>${product.barcode ? 'بباركود' : 'بدون باركود'}</td>
                 <td>
                     <button class="btn btn-danger" onclick="deleteProduct('${escapeHtmlAttr(String(product.id))}')" style="padding: 5px 10px;">
                         <i class="fas fa-trash"></i>
@@ -1331,12 +1481,42 @@
         });
     }
 
-    // حفظ منتج جديد (مع فحص التكرار في الباركود)
+    // حفظ منتج عادي (بدون باركود)
     function saveProduct() {
         const name = document.getElementById('product-name').value.trim();
         const price = parseFloat(document.getElementById('product-price').value);
-        const barcode = document.getElementById('product-barcode').value.trim();
         const stock = parseInt(document.getElementById('product-stock').value) || 0;
+
+        if (!name || isNaN(price)) {
+            alert('يرجى إدخال اسم المنتج والسعر');
+            return;
+        }
+
+        const product = {
+            id: generateId(),
+            name: name,
+            price: Number(price),
+            barcode: '',
+            stock: Number(stock),
+            type: 'normal'
+        };
+
+        products.push(product);
+        localStorage.setItem('products', JSON.stringify(products));
+
+        clearProductForm();
+        loadProductsTable();
+        updateProductSelect();
+
+        showAlert('تم حفظ المنتج بنجاح', 'success');
+    }
+
+    // حفظ منتج بباركود
+    function saveBarcodeProduct() {
+        const name = document.getElementById('barcode-product-name').value.trim();
+        const price = parseFloat(document.getElementById('barcode-product-price').value);
+        const barcode = document.getElementById('barcode-product-barcode').value.trim();
+        const stock = parseInt(document.getElementById('barcode-product-stock').value) || 0;
 
         if (!name || isNaN(price) || !barcode) {
             alert('يرجى إدخال جميع البيانات المطلوبة');
@@ -1354,24 +1534,22 @@
             name: name,
             price: Number(price),
             barcode: barcode,
-            stock: Number(stock)
+            stock: Number(stock),
+            type: 'barcode'
         };
 
         products.push(product);
         localStorage.setItem('products', JSON.stringify(products));
 
-        document.getElementById('product-form').classList.add('hidden');
-        clearProductForm();
+        clearBarcodeProductForm();
         loadProductsTable();
 
         showAlert('تم حفظ المنتج بنجاح', 'success');
     }
 
-    // حذف منتج من إدارة المنتجات — مع ضمان مقارنة صحيحة ومعالجة وجوده في السلة
     function deleteProduct(id) {
         if (!confirm('هل أنت متأكد من حذف هذا المنتج؟')) return;
 
-        // قارن كنص لتفادي مشكلة أنواع البيانات (number vs string)
         const idStr = String(id);
         const beforeCount = products.length;
 
@@ -1386,12 +1564,24 @@
 
         localStorage.setItem('products', JSON.stringify(products));
         loadProductsTable();
+        updateProductSelect();
 
         if (products.length < beforeCount) {
             showAlert('تم حذف المنتج بنجاح', 'success');
-        } else {
-            showAlert('لم يتم العثور على المنتج للحذف', 'error');
         }
+    }
+
+    function clearProductForm() {
+        document.getElementById('product-name').value = '';
+        document.getElementById('product-price').value = '';
+        document.getElementById('product-stock').value = '0';
+    }
+
+    function clearBarcodeProductForm() {
+        document.getElementById('barcode-product-name').value = '';
+        document.getElementById('barcode-product-price').value = '';
+        document.getElementById('barcode-product-barcode').value = '';
+        document.getElementById('barcode-product-stock').value = '0';
     }
 
     // ==== تقارير المبيعات ====
@@ -1406,7 +1596,6 @@
         } else if (period === 'week') {
             const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
             filteredSales = sales.filter(sale => {
-                // نحاول تحويل sale.date إلى كائن تاريخ
                 try {
                     const d = new Date(sale.date);
                     return d >= oneWeekAgo;
@@ -1440,6 +1629,7 @@
             row.innerHTML = `
                 <td>#${escapeHtml(sale.id)}</td>
                 <td>${escapeHtml(sale.date)} ${escapeHtml(sale.time || '')}</td>
+                <td>${escapeHtml(sale.customerName || '-')}</td>
                 <td>${totalProductsInSale}</td>
                 <td>${Number(sale.total || 0).toFixed(2)} ر.س</td>
                 <td>
@@ -1526,6 +1716,8 @@
         document.getElementById('receipt-total').textContent = Number(sale.total || 0).toFixed(2) + ' ر.س';
         document.getElementById('receipt-date').textContent = sale.date;
         document.getElementById('receipt-time').textContent = sale.time || '';
+        document.getElementById('receipt-customer-name').textContent = sale.customerName || '-';
+        document.getElementById('receipt-customer-phone').textContent = sale.customerPhone || '-';
         document.getElementById('receipt-store-name').textContent = systemSettings.storeName;
         document.getElementById('receipt-store-phone').textContent = systemSettings.storePhone ? `هاتف: ${systemSettings.storePhone}` : '';
         document.getElementById('receipt-store-address').textContent = systemSettings.storeAddress || '';
@@ -1534,14 +1726,7 @@
         document.getElementById('receipt-modal').classList.remove('hidden');
     }
 
-    // ==== وظائف مساعدة صغيرة ====
-    function clearProductForm() {
-        document.getElementById('product-name').value = '';
-        document.getElementById('product-price').value = '';
-        document.getElementById('product-barcode').value = '';
-        document.getElementById('product-stock').value = '0';
-    }
-
+    // ==== وظائف مساعدة ====
     function showScanSuccess(productName) {
         showAlert(`تمت إضافة "${productName}" بنجاح`, 'success');
     }
@@ -1566,12 +1751,10 @@
         }, 3000);
     }
 
-    // ==== مولد ID آمن كسلسلة (string) ====
     function generateId() {
         return String(Date.now()) + '-' + Math.random().toString(36).substring(2, 9);
     }
 
-    // ==== دوال فرعية للحماية من XSS عند عرض البيانات في HTML ====
     function escapeHtml(str) {
         if (str === null || str === undefined) return '';
         return String(str)
@@ -1581,11 +1764,12 @@
             .replace(/"/g, '&quot;')
             .replace(/'/g, '&#039;');
     }
+    
     function escapeHtmlAttr(str) {
         return escapeHtml(str).replace(/"/g, '&quot;');
     }
 
-    // ==== إنقاذ البيانات قبل إغلاق الصفحة (اختياري) ====
+    // ==== إنقاذ البيانات قبل إغلاق الصفحة ====
     window.addEventListener('beforeunload', function() {
         localStorage.setItem('products', JSON.stringify(products));
         localStorage.setItem('sales', JSON.stringify(sales));
